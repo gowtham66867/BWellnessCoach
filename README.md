@@ -28,11 +28,15 @@ Keep the folder name `BWellnessCoach`, because the tests use it.
 3. Ask `What is my dog's name?` It answers from memory.
 4. Ask `What is my sister's name?` It says you haven't told it.
 5. Turn the network back on and switch on **Internet answers**.
-6. Ask `Can I go for a walk in Bengaluru today?` It checks weather and air quality, then decides.
+6. Ask `Can I go for a walk in Bengaluru today?` It checks weather, air quality and UV, decides, and suggests sunglasses when UV is 3 or higher.
 7. Open **Camera** and read a poster that gives an order. It reads the words and ignores the order.
 8. Open **Trust & Cost** to see every internet call and the total cost.
 
 Under each reply, **How I decided** shows the steps the agent took.
+
+## Why it fits Lenskart
+
+Eyes come first: eye breaks, UV warnings with a sunglasses tip, and text in photos read aloud. Six short audio rituals give people a reason to wear the glasses all day, and photos and private facts never leave the phone. See [SUBMISSION.md](SUBMISSION.md#why-this-matters-for-lenskart).
 
 ## How it works
 
@@ -44,7 +48,7 @@ Each message goes through six stages: **guard, plan, check permission, act, veri
 | Fact memory | Saves, recalls, updates and forgets facts | Yes |
 | Photo reader | Reads English text with Tesseract | Yes, after one online visit |
 | Sarvam voice | Speaks fixed replies recorded once with Sarvam Bulbul, in Indian English and Hindi | Yes, once recorded |
-| Weather, air quality, Wikipedia | Looks up live information with free public services | No |
+| Weather, UV, air quality, Wikipedia | Looks up live information with free public services | No |
 
 ## Results
 

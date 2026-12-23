@@ -10,7 +10,7 @@ import { detectUrgentHelp } from './urgentHelp.mjs';
 import { inspectUntrustedText, redactPII } from './privacy.mjs';
 import { detectLanguage, pickLang } from './language.mjs';
 import { FactMemory, factTokens, parseFact } from './facts.mjs';
-import { getWeather, getAirQuality, lookUpTopic } from './liveTools.mjs';
+import { getWeather, getAirQuality, lookUpTopic, uvBand } from './liveTools.mjs';
 import { NEXT_ACTION_PRIORITY } from './brief.mjs';
 import { PILLARS, PROVENANCE } from './memory.mjs';
 
@@ -202,7 +202,9 @@ export class WellnessAgent {
       if (!data.found) return { reply: pickLang(lang, { en: `I couldn't find "${step.args.place || step.args.topic}".`, hi: 'मुझे यह नहीं मिला।', hinglish: 'Mujhe yeh nahi mila.' }), status: 'ok', note };
       if (step.tool === 'weather') {
         const rain = data.rainPct === null ? '' : ` Chance of rain today: ${data.rainPct}%.`;
-        return { reply: `${data.place}: ${data.tempC}°C and ${data.sky}, feels like ${data.feelsC}°C.${rain} Source: ${data.source}.`, data, status: 'ok', note };
+        // UV is an eye-health signal: protection is advised from UV 3 upward.
+        const uv = data.uv === null ? '' : ` UV ${data.uv} now, ${uvBand(data.uv)}${data.uvMax !== null && data.uvMax > data.uv ? `, up to ${data.uvMax} today` : ''}.${Math.max(data.uv, data.uvMax ?? 0) >= 3 ? ' Wear UV-protective sunglasses outdoors.' : ''}`;
+        return { reply: `${data.place}: ${data.tempC}°C and ${data.sky}, feels like ${data.feelsC}°C.${rain}${uv} Source: ${data.source}.`, data, status: 'ok', note };
       }
       if (step.tool === 'air_quality') return { reply: `Air in ${data.place}: AQI ${data.usAqi}, ${data.band}. Source: ${data.source}.`, data, status: 'ok', note };
       return { reply: `${data.summary} Source: Wikipedia, "${data.title}".`, data, status: 'ok', note };

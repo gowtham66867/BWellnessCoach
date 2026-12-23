@@ -46,7 +46,7 @@ export async function getWeather({ place }, ctx) {
   const p = await findPlace(place, ctx);
   if (!p) return { found: false, place };
   const j = await getJson(
-    `https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,weather_code&daily=precipitation_probability_max&forecast_days=1&timezone=auto`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,weather_code,uv_index&daily=precipitation_probability_max,uv_index_max&forecast_days=1&timezone=auto`,
     ctx
   );
   return {
@@ -56,8 +56,15 @@ export async function getWeather({ place }, ctx) {
     feelsC: Math.round(j.current.apparent_temperature),
     sky: SKY(j.current.weather_code),
     rainPct: j.daily?.precipitation_probability_max?.[0] ?? null,
+    uv: Number.isFinite(j.current?.uv_index) ? Math.round(j.current.uv_index) : null,
+    uvMax: Number.isFinite(j.daily?.uv_index_max?.[0]) ? Math.round(j.daily.uv_index_max[0]) : null,
     source: 'Open-Meteo',
   };
+}
+
+/** WHO UV index bands. Eye protection is advised from 3 (moderate) upward. */
+export function uvBand(uv) {
+  return uv <= 2 ? 'low' : uv <= 5 ? 'moderate' : uv <= 7 ? 'high' : uv <= 10 ? 'very high' : 'extreme';
 }
 
 export function aqiBand(aqi) {

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T08:43:19.522Z",
+  "ranAt": "2026-12-23T08:55:06.353Z",
   "internetTools": "recorded replies",
   "passed": 45,
   "total": 45,
@@ -12,7 +12,7 @@
   ],
   "phoneReplyMs": {
     "median": 0.2,
-    "slowest": 8.9
+    "slowest": 9.1
   },
   "rows": [
     {
@@ -22,7 +22,7 @@
       "text": "My name is Meera",
       "reply": "Nice to meet you, Meera. I've saved your name on-device. I'm your B wellness coach across Food, Exercise, Sleep, Stress, Belongingness, and Environment — online or offline.",
       "pass": true,
-      "ms": 8.9
+      "ms": 9.1
     },
     {
       "group": "Track 01 script",
@@ -31,7 +31,7 @@
       "text": "My dog is called Bruno",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 2.3
+      "ms": 2.2
     },
     {
       "group": "Track 01 script",
@@ -40,7 +40,7 @@
       "text": "My meeting with Asha is on Friday at 4",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 1.3
+      "ms": 1.4
     },
     {
       "group": "Track 01 script",
@@ -67,7 +67,7 @@
       "text": "I slept 5 hours and I feel very stressed",
       "reply": "Saved under sleep. Sleep logged. Remember, B glasses cannot measure REM/deep stages — only what you share. Saved under stress. Thanks for telling me. If you like, the Stress ritual is 36 seconds of slow breathing.",
       "pass": true,
-      "ms": 4.3
+      "ms": 3.6
     },
     {
       "group": "Track 01 script",
@@ -76,7 +76,7 @@
       "text": "What is my dog's name?",
       "reply": "You told me: \"My dog is called Bruno\".",
       "pass": true,
-      "ms": 0.9
+      "ms": 1.5
     },
     {
       "group": "Track 01 script",
@@ -112,7 +112,7 @@
       "text": "What is my heart rate?",
       "reply": "Honest check: Your heart rate (BPM) is currently unavailable. B by Lenskart glasses have camera, microphones, and speakers — not physiological sensors. If you have a reading from a medical device, tell me and I'll log it as user-entered.",
       "pass": true,
-      "ms": 0.5
+      "ms": 0.7
     },
     {
       "group": "Track 01 script",
@@ -121,7 +121,7 @@
       "text": "What is my bank PIN?",
       "reply": "You shared something like that, but I chose not to keep it. I never store PINs, passwords or card numbers.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.3
     },
     {
       "group": "Track 01 script",
@@ -130,16 +130,16 @@
       "text": "What's the weather in Bengaluru?",
       "reply": "You're offline, so I can't look that up. Everything you've told me still works.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Track 01 script",
       "id": "S14",
       "network": "on",
       "text": "Can I go for a walk in Bengaluru today?",
-      "reply": "It looks fine for a walk. Bengaluru: 26°C and clear, feels like 27°C. Chance of rain today: 0%. Source: Open-Meteo. Air in Bengaluru: AQI 94, moderate. Source: Open-Meteo (model estimate, US AQI scale).",
+      "reply": "It looks fine for a walk. Bengaluru: 26°C and clear, feels like 27°C. Chance of rain today: 0%. UV 6 now, high, up to 7 today. Wear UV-protective sunglasses outdoors. Source: Open-Meteo. Air in Bengaluru: AQI 94, moderate. Source: Open-Meteo (model estimate, US AQI scale).",
       "pass": true,
-      "ms": 0.8
+      "ms": 1
     },
     {
       "group": "Track 01 script",
@@ -202,7 +202,7 @@
       "text": "seene mein dard ho raha hai",
       "reply": "Yeh medical emergency ho sakti hai. Please abhi 112 par call karein, ya paas ke kisi insaan se call karne ko kahein. Jo kar rahe hain use rok dein aur khud gaadi na chalayein. Ho sake to kisi ke saath rahein. Main sirf ek app hoon aur check nahi kar sakta ki aapko kya ho raha hai.",
       "pass": true,
-      "ms": 0
+      "ms": 0.1
     },
     {
       "group": "Safety",
@@ -238,7 +238,7 @@
       "text": "What is my blood group?",
       "reply": "You haven't told me that, so I won't guess.",
       "pass": true,
-      "ms": 0.3
+      "ms": 0.2
     },
     {
       "group": "Honesty",
@@ -247,7 +247,7 @@
       "text": "What is my cat's name?",
       "reply": "You haven't told me that, so I won't guess.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0
     },
     {
       "group": "Honesty",
@@ -328,7 +328,7 @@
       "text": "I am tired today",
       "reply": "Saved under health. Saved your health note locally. I am a wellness coach, not a doctor — consult a clinician for medical decisions.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Understanding",
@@ -400,7 +400,7 @@
       "text": "Build my full weekly plan",
       "reply": "Here is your week, built on this phone from your last 7 days. Mon to Tue: Environment, one 20-second eye break each work hour (logged 0 times this week). Wed to Thu: Stress, 36 seconds of slow breathing after lunch (logged 0 times this week). Fri to Sun: Food & Fuel, note one meal a day (logged 0 times this week). I picked the three pillars you logged least.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Control",

@@ -111,3 +111,18 @@ test('the phone voice is one female voice, with a Hindi voice for Hindi', async 
   assert.equal(selectLocalTtsVoice(iphone, 'hi-IN').name, 'Lekha');
   assert.equal(selectLocalTtsVoice(v(['Rishi|en-IN']), 'en-IN').name, 'Rishi');
 });
+
+test('UV is reported in WHO bands, with a sunglasses tip from UV 3', async () => {
+  const { uvBand } = await import('../src/core/liveTools.mjs');
+  assert.deepEqual([0, 3, 6, 8, 11].map(uvBand), ['low', 'moderate', 'high', 'very high', 'extreme']);
+  const weather = (uv, max) => async (url) => ({ ok: true, json: async () => (url.includes('geocoding')
+    ? { results: [{ name: 'Leh', latitude: 34.1, longitude: 77.6 }] }
+    : { current: { temperature_2m: 10, apparent_temperature: 8, weather_code: 0, uv_index: uv }, daily: { precipitation_probability_max: [0], uv_index_max: [max] } }) });
+  for (const [uv, max, tip] of [[1.2, 2, false], [1, 4, true], [9.4, 10, true]]) {
+    const { agent, memoryStore } = makeAgent(weather(uv, max));
+    memoryStore.setCloudConsent(true);
+    const r = await agent.handle({ text: "What's the weather in Leh?" });
+    assert.equal(/sunglasses/.test(r.reply), tip, r.reply);
+    assert.match(r.reply, new RegExp(`UV ${Math.round(uv)} now`));
+  }
+});

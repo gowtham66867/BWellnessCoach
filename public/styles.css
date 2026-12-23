@@ -1422,3 +1422,59 @@ details[open] summary::before { content: '▾'; }
 .agent-trace ol { margin: 6px 0 0; padding-left: 18px; }
 .agent-trace li { margin: 2px 0; overflow-wrap: anywhere; }
 #photo-file-input { max-width: 180px; }
+
+/* Yearly eye test */
+.eye-test { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.eye-test p { flex-basis: 100%; margin: 0; }
+.eye-test a { text-decoration: none; }
+.eye-test a[hidden] { display: none; }
+.eye-test-overdue { color: var(--danger); font-weight: 600; }
+/* Touch targets: at least 44 px tall on phones */
+@media (pointer: coarse), (max-width: 700px) {
+  button, .btn, .chip, .btn-link, .tab-btn, select, .toggle-chip, input[type="month"], input[type="text"], input[type="number"], input[type="date"], input[type="time"], .agent-trace summary { min-height: 44px; }
+  .btn-link { display: inline-flex; align-items: center; }
+  input[type="checkbox"], input[type="radio"] { min-width: 22px; min-height: 22px; }
+}
+
+/* Eye Detective and Family Eye Check */
+.eye-card > * + * { margin-top: 12px; }
+.eye-card h2 { margin: 0; font-size: 1.5rem; }
+.eye-card .hero-cta-row .btn { justify-content: center; text-align: center; }
+#eye-more:empty, .eye-now:empty { display: none; }
+.eye-lead, .eye-now { margin-bottom: 0; font-size: 1.02rem; }
+.eye-now { font-weight: 600; }
+.eye-sample { margin-bottom: 0; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--amber-soft); }
+.eye-days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.eye-days i { height: 30px; border-radius: 6px; border: 2px solid var(--border-strong); background: var(--surface-2); font: 600 0.75rem/26px inherit; text-align: center; font-style: normal; color: var(--text); }
+.eye-days i.is-blink { border-color: var(--mint); background: var(--mint-soft); }
+.eye-days i.is-today { outline: 2px solid var(--navy); outline-offset: 1px; }
+.eye-bar { display: grid; grid-template-columns: 84px 1fr 36px; align-items: center; gap: 10px; margin-bottom: 8px; }
+.eye-bar i { display: block; height: 18px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.eye-bar b { display: block; height: 100%; border-radius: 4px; background: var(--mint); }
+.eye-bar b.is-skip { background: #94a3b8; }
+.eye-score { display: grid; gap: 8px; }
+.eye-score input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--mint); }
+.eye-score output { font-weight: 700; font-size: 1.2rem; margin-left: 6px; }
+.eye-score-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: -8px; }
+#eye-screen { width: 72px; }
+.eye-score input[type="number"], .family-eye input { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text); }
+.blink-runner { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: var(--radius-sm); background: var(--mint-soft); }
+.blink-runner p { margin: 4px 0 10px; }
+.blink-runner strong { font-size: 1.3rem; }
+.blink-eye { flex: 0 0 96px; height: 54px; border: 4px solid var(--navy); border-radius: 50%; display: grid; place-items: center; background: var(--surface); transition: transform 0.35s; }
+.blink-eye i { width: 24px; height: 24px; border-radius: 50%; background: var(--mint); transition: opacity 0.2s; }
+.blink-eye.is-close, .blink-eye.is-squeeze { background: var(--navy); }
+.blink-eye.is-close { transform: scaleY(0.16); }
+.blink-eye.is-squeeze { transform: scale(0.8, 0.1); }
+.blink-eye.is-close i, .blink-eye.is-squeeze i { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .blink-eye { transition: none; } }
+.eye-summary summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.eye-summary pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); font: 0.9rem/1.5 inherit; font-family: inherit; }
+.eye-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eye-card a.btn { text-decoration: none; }
+.family-eye { padding-top: 12px; border-top: 1px solid var(--border); }
+.family-eye h3 { margin: 0 0 6px; }
+.family-eye ul { margin: 8px 0; padding-left: 18px; }
+.family-eye form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.family-eye label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+#family-name { width: 130px; }

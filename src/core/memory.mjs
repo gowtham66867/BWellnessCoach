@@ -58,6 +58,9 @@ export function createInitialState() {
     nutritionTargets: { proteinG: null, vitaminsCount: null, mineralsCount: null, omega3Mg: null },
     environmentLogs: [], // { id, kind, reading, sourceName, observedDate, provenance, safetyClaim, timestamp }
     facts: [], // { id, text, subject, rel, timestamp, secret? } things the user told the agent
+    eyeTrial: null, // Eye Detective: one 14-day blink test (see eyeDetective.mjs)
+    realEyeTrial: null, // the user's own test, kept safe while sample data is shown
+    family: [], // { name, last: { year, month } | null, askedOn } for Family Eye Check
     communityNotes: [], // { id, text, provenance, isPlaceholderArea, timestamp }
     settings: {
       cloudConsent: false, // Privacy-first default: stay on-device unless opted in
@@ -337,6 +340,10 @@ export class MemoryStore {
       nutritionTargets: this.state.nutritionTargets,
       environmentLogs: this.state.environmentLogs,
       communityNotes: this.state.communityNotes,
+      eyeTrial: this.state.eyeTrial,
+      realEyeTrial: this.state.realEyeTrial,
+      family: this.state.family,
+      lastEyeTest: this.state.settings.lastEyeTest || null,
       pendingSyncCount: this.state.pendingSyncQueue.length,
     };
   }

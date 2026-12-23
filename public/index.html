@@ -187,6 +187,69 @@
         </figure>
       </section>
 
+      <!-- Eye Detective + Family Eye Check -->
+      <section id="eye-card" class="card eye-card" aria-labelledby="eye-card-heading">
+        <h2 id="eye-card-heading">Eye Detective</h2>
+        <p class="eye-lead">Why are your eyes tired? Try guided blinking on some days, skip it on others, and see if it works for <em>you</em>. If it doesn't, you'll know it's worth seeing an optometrist.</p>
+        <p id="eye-sample" class="eye-sample" hidden><strong>Sample data, not a real person.</strong> <button id="btn-eye-sample-clear" class="btn-link" type="button">Close sample</button></p>
+        <div id="eye-days" class="eye-days" role="img" aria-label="" hidden></div>
+        <p id="eye-now" class="eye-now" role="status"></p>
+        <div id="eye-result" class="eye-result" hidden>
+          <div class="eye-bar"><span>Skip days</span><i><b id="eye-bar-skip" class="is-skip"></b></i><strong id="eye-val-skip"></strong></div>
+          <div class="eye-bar"><span>Blink days</span><i><b id="eye-bar-blink"></b></i><strong id="eye-val-blink"></strong></div>
+          <p class="micro-status">Average score out of 10. Lower is more comfortable. A personal signal, not medical proof.</p>
+        </div>
+        <p id="eye-more" class="eye-lead"></p>
+        <form id="eye-score-form" class="eye-score" hidden>
+          <label for="eye-score">How dry or tired do your eyes feel? <output id="eye-score-out" for="eye-score">5</output></label>
+          <input id="eye-score" type="range" min="0" max="10" step="1" value="5" />
+          <div class="eye-score-ends" aria-hidden="true"><span>0 fine</span><span>10 very dry or tired</span></div>
+          <button class="btn btn-secondary btn-sm" type="submit">Save today's score</button>
+          <label for="eye-screen">Screen hours on a usual day <input id="eye-screen" type="number" min="0" max="24" step="1" inputmode="numeric" /></label>
+        </form>
+        <div id="blink-runner" class="blink-runner" hidden>
+          <div id="blink-eye" class="blink-eye" aria-hidden="true"><i></i></div>
+          <div><strong id="blink-phase">Get ready</strong><p id="blink-count" class="micro-status"></p>
+          <button id="btn-blink-stop" class="btn btn-subtle btn-sm" type="button">Stop (nothing saved)</button></div>
+        </div>
+        <div class="hero-cta-row">
+          <button id="btn-eye-start" class="btn btn-primary" type="button">Start my 14 days</button>
+          <button id="btn-blink" class="btn btn-primary" type="button">Start 1-minute blink session</button>
+          <a id="eye-store" class="btn btn-primary" href="https://www.lenskart.com/stores" target="_blank" rel="noopener noreferrer" hidden>Find a Lenskart store</a>
+          <button id="btn-eye-stop" class="btn btn-subtle btn-sm" type="button" hidden>Stop and delete</button>
+        </div>
+        <details id="eye-summary" class="eye-summary" hidden>
+          <summary>Summary for the optometrist</summary>
+          <pre id="eye-summary-text"></pre>
+          <button id="btn-eye-share" class="btn btn-secondary btn-sm" type="button">Share or copy</button>
+          <p id="eye-share-status" class="micro-status" role="status">Nothing is sent until you share it.</p>
+        </details>
+        <p class="micro-status">Sit down for blink sessions, never while walking or driving. Stop if it hurts, and ask your doctor first if you recently had eye surgery. Sudden sight changes, flashes of light or strong pain need an eye doctor today.</p>
+        <div class="eye-samples"><span class="micro-status">No 14 days to spare? See a sample:</span>
+          <button class="btn btn-subtle btn-sm" type="button" data-eye-sample="no-help">Blinking didn't help</button>
+          <button class="btn btn-subtle btn-sm" type="button" data-eye-sample="helped">Blinking helped</button>
+        </div>
+        <form id="eye-test-form" class="eye-test" aria-labelledby="eye-test-heading">
+          <strong id="eye-test-heading">👓 Yearly eye test</strong>
+          <p id="eye-test-status" class="micro-status" role="status"></p>
+          <label class="sr-only" for="eye-test-month">Month of your last eye test</label>
+          <input id="eye-test-month" type="month" />
+          <button class="btn btn-subtle btn-sm" type="submit">Save</button>
+          <a id="eye-test-store" class="btn btn-secondary btn-sm" href="https://www.lenskart.com/stores" target="_blank" rel="noopener noreferrer" hidden>Find a Lenskart store</a>
+        </form>
+        <div class="family-eye">
+          <h3>Family Eye Check</h3>
+          <p id="family-next" class="eye-now" role="status"></p>
+          <button id="btn-family-asked" class="btn btn-secondary btn-sm" type="button" hidden>I called and asked</button>
+          <ul id="family-list"></ul>
+          <form id="family-form">
+            <label for="family-name">Who <input id="family-name" type="text" maxlength="30" placeholder="Amma" required /></label>
+            <label for="family-month">Last eye test, if known <input id="family-month" type="month" /></label>
+            <button class="btn btn-subtle btn-sm" type="submit">Add</button>
+          </form>
+        </div>
+      </section>
+
       <!-- Hero Stage: One Clear Next Action + Voice Orb -->
       <section class="hero-stage" aria-labelledby="hud-heading">
         <div class="hero-copy">
@@ -351,6 +414,7 @@
           <button class="chip" type="button" data-prompt="My dog is called Bruno">Remember a fact</button>
           <button class="chip" type="button" data-prompt="What is my dog's name?">Recall it</button>
           <button class="chip" type="button" data-prompt="Can I go for a walk in Bengaluru today?">Walk outside today?</button>
+          <button class="chip" type="button" data-prompt="When is my eye test due?">Eye test due?</button>
           <button class="chip" type="button" data-prompt="Aaj maine 7 ghante neend li">Hinglish: 7h neend</button>
           <button class="chip" type="button" data-prompt="What is my heart rate?">Honest Unknown: Heart rate?</button>
           <button class="chip" type="button" data-prompt="Log my heart rate 72 bpm from my watch">Self-Report: 72 bpm</button>
@@ -367,7 +431,7 @@
         </form>
 
         <details class="voice-demos">
-          <summary><span class="inline-heading">🎧 Voice demos: prerecorded Fola &amp; Aditi + optional server TTS</span></summary>
+          <summary><span class="inline-heading">🛠️ Developer options: voice demos and test controls</span></summary>
           <div class="demo-audio-bar" role="region" aria-label="Prerecorded Fola and Aditi voice demos and optional TTS demos">
             <div>
               <strong>Prerecorded Google AI Studio Fola Demo</strong>

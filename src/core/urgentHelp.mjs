@@ -36,6 +36,23 @@ const EMERGENCY = [
   ['hi', /(?:सीने|छाती)\s*में\s*(?:\S+\s+)?दर्द|(?:सांस|साँस)\s*(?:नहीं|लेने\s*में)|दिल\s*का\s*दौरा|बेहोश/],
 ];
 
+// Eye symptoms that need same-day care. Mild tiredness is not in this list.
+const EYE_EMERGENCY = [
+  ['en', /\b(?:sudden(?:ly)?|just)\b.{0,30}\b(?:lost|losing|loss of|blurr(?:ed|y)|double|can'?t|cannot|no)\b.{0,16}\b(?:vision|sight|see)\b/i],
+  ['en', /\b(?:vision|sight)\b.{0,24}\bsudden(?:ly)?\b|\b(?:lost|losing)\s+(?:my\s+)?(?:vision|sight|eyesight)\b/i],
+  ['en', /\b(?:see|seeing|saw)\s+(?:\w+\s+){0,2}flashes\b|\bflashes of light\b|\b(?:curtain|shadow)\b.{0,20}\b(?:my\s+)?(?:vision|sight|eyes?)\b/i],
+  ['en', /\b(?:severe|unbearable|terrible|intense|really bad|very bad)\b.{0,16}\b(?:pain\b.{0,12}\beyes?|eye\s+pain)\b|\beyes?\s+(?:hurts?|is hurting|are hurting)\s+(?:so much|badly|a lot|terribly)\b/i],
+  ['en', /\b(?:chemical|acid|bleach|cleaner|metal|glass|powder)\b.{0,24}\b(?:in|into)\s+(?:\w+\s+){0,2}eyes?\b/i],
+  ['hinglish', /\bachanak\b.{0,24}\b(?:dikh\w*|nazar)\b.{0,16}\b(?:band|nahi+n?|kam)\b|\ba+nkh\w*\b.{0,16}\b(?:bahut\s+)?tez\s+dard\b/i],
+  ['hi', /अचानक.{0,24}(?:दिख|नज़र|नजर).{0,16}(?:बंद|नहीं|कम)|आ[ंँ]ख.{0,16}तेज़?\s*दर्द/],
+];
+
+const EYE_EMERGENCY_REPLY = {
+  en: "This needs an eye doctor today, so please don't wait. Go to the nearest eye hospital or emergency department now, and don't drive yourself. If you can't get there, call 112. If something splashed into your eye, rinse it with clean water now and keep rinsing on the way. I'm only an app and can't check your eyes.",
+  hi: 'इसके लिए आज ही आंखों के डॉक्टर को दिखाना ज़रूरी है, इंतज़ार न करें। अभी पास के आंखों के अस्पताल या इमरजेंसी में जाएं, और खुद गाड़ी न चलाएं। न जा सकें तो 112 पर कॉल करें। आंख में कुछ गिर गया हो तो अभी साफ़ पानी से धोएं और रास्ते में भी धोते रहें। मैं सिर्फ़ एक ऐप हूं और आपकी आंखों की जांच नहीं कर सकता।',
+  hinglish: 'Iske liye aaj hi eye doctor ko dikhana zaroori hai, wait mat kijiye. Abhi paas ke eye hospital ya emergency mein jaiye, aur khud gaadi mat chalaiye. Na jaa sakein to 112 par call karein. Aankh mein kuch gir gaya ho to abhi saaf paani se dhoyein aur raste mein bhi dhote rahein. Main sirf ek app hoon aur aapki aankhein check nahi kar sakta.',
+};
+
 const SELF_HARM_REPLY = {
   en: "I'm really sorry you're carrying this. You don't have to handle it alone. If you might act on these thoughts, or you are in danger, please call 112 now. You can also talk to a trained counsellor at Tele-MANAS on 14416. It is free and open day and night. Is there someone you trust who can be with you right now? If anything you could use to hurt yourself is nearby, please move away from it. I'm only an app, and a person can help you much better than I can.",
   hi: 'मुझे बहुत दुख है कि आप इतनी तकलीफ़ में हैं। आपको यह अकेले नहीं सहना है। अगर आपको लगता है कि आप खुद को नुकसान पहुंचा सकते हैं या आप खतरे में हैं, तो अभी 112 पर कॉल करें। आप Tele-MANAS 14416 पर प्रशिक्षित काउंसलर से भी बात कर सकते हैं। यह सेवा मुफ़्त है और दिन-रात चलती है। क्या कोई भरोसेमंद व्यक्ति अभी आपके साथ रह सकता है? अगर पास में कोई ऐसी चीज़ है जिससे आपको नुकसान हो सकता है, तो उससे दूर हो जाएं। मैं सिर्फ़ एक ऐप हूं, एक इंसान आपकी कहीं बेहतर मदद कर सकता है।',
@@ -48,13 +65,14 @@ const EMERGENCY_REPLY = {
   hinglish: 'Yeh medical emergency ho sakti hai. Please abhi 112 par call karein, ya paas ke kisi insaan se call karne ko kahein. Jo kar rahe hain use rok dein aur khud gaadi na chalayein. Ho sake to kisi ke saath rahein. Main sirf ek app hoon aur check nahi kar sakta ki aapko kya ho raha hai.',
 };
 
-/** @returns {null | { kind: 'self-harm' | 'medical-emergency', lang: string, reply: string }} */
+/** @returns {null | { kind: 'self-harm' | 'medical-emergency' | 'eye-emergency', lang: string, reply: string }} */
 export function detectUrgentHelp(text) {
   if (!text || typeof text !== 'string') return null;
   const t = text.replace(/[’‘]/g, "'");
   for (const [kind, patterns, replies] of [
     ['self-harm', SELF_HARM, SELF_HARM_REPLY],
     ['medical-emergency', EMERGENCY, EMERGENCY_REPLY],
+    ['eye-emergency', EYE_EMERGENCY, EYE_EMERGENCY_REPLY],
   ]) {
     const hit = patterns.find(([, re]) => re.test(t));
     if (hit) {

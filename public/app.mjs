@@ -1,15 +1,20 @@
 // Shared by BWellnessCoach/public and BWellnessCoach-static-preview (byte-identical).
 // Relative imports resolve correctly under both the local Node server and static hosting.
-import { MemoryStore, PILLARS } from './src/core/memory.mjs';
+import { MemoryStore, PILLARS, PROVENANCE } from './src/core/memory.mjs';
 import { CostLog } from './src/core/costLog.mjs';
 import { detectUrgentHelp } from './src/core/urgentHelp.mjs';
 import { BWellnessCoach } from './src/core/coach.mjs';
 import { WellnessAgent } from './src/core/agent.mjs';
 import { VoicePack } from './src/core/voicePack.mjs';
 import { readTextInPhoto, OCR_FILES } from './src/core/posterReader.mjs';
+import { eyeTestStatus, eyeTestReply, parseEyeTestDate, STORE_LOCATOR_URL } from './src/core/eyeTest.mjs';
 import { SpeechController, MicRecognitionController, selectLocalTtsVoice, formatForSpeech } from './src/core/speech.mjs';
 import { createFirebaseAiLogicTtsClient, FREE_TIER_DEMO_PHRASES, FREE_TIER_TEXT_PROMPTS } from './src/core/firebaseAiLogicTts.mjs';
 import { speechLocaleFor } from './src/core/language.mjs';
+import {
+  BLINK, TRIAL_DAYS, blinkSeconds, createSampleTrial, createTrial, dayKey, familyDue, familyLine, familyReply,
+  optometristSummary, resultReply, saveBlinkSession, saveFamilyTest, saveScore, trialResult, trialStatus,
+} from './src/core/eyeDetective.mjs';
 import { EYE_BREAK_SECONDS, NEXT_ACTION_PRIORITY } from './src/core/brief.mjs';
 import {
   SIX_PILLAR_RITUALS,
@@ -270,7 +275,7 @@ function updateVoiceChip(activeState = null) {
   if (isSpeaking && activeLabel) {
     const isBrowserLocal = /^Browser-reported localService voice/i.test(activeLabel);
     els.voiceChip.textContent = isBrowserLocal
-      ? `🔊 Active audio: ${activeLabel} (not independently verified)`
+      ? `🔊 Speaking: ${activeLabel.replace(/^Browser-reported localService voice/, 'phone voice')}`
       : `🔊 Active audio: ${activeLabel} · browser voice idle`;
     return;
   }
@@ -284,7 +289,7 @@ function updateVoiceChip(activeState = null) {
   }
   const voice = selectLocalTtsVoice(window.speechSynthesis, speechLocaleFor(currentLang()));
   els.voiceChip.textContent = voice
-    ? `🔊 ${voice.name || voice.lang} · browser-reported local voice (not independently verified)`
+    ? `🔊 Voice: ${voice.name || voice.lang} (on this phone)`
     : 'Text-only replies · no browser-reported local voice found';
 }
 
@@ -514,7 +519,9 @@ function makeBubble(msg) {
   div.textContent = msg.text;
   const meta = document.createElement('span');
   meta.className = 'bubble-meta';
-  meta.textContent = `${msg.route} · lang:${msg.lang} · provenance:${msg.provenance}`;
+  const when = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+  meta.textContent = msg.role === 'user' ? when : `${/internet/.test(msg.route) ? 'Used the internet' : 'On this phone'} · ${when}`;
+  meta.title = `${msg.route} · ${msg.lang} · ${msg.provenance}`;
   div.appendChild(meta);
   if (Array.isArray(msg.trace) && msg.trace.length) {
     const box = document.createElement('details');
@@ -652,7 +659,19 @@ function renderCostLog() {
   }
 }
 
+function renderEyeTest() {
+  const box = $('eye-test-status');
+  if (!box) return;
+  const st = eyeTestStatus(memory.state.settings.lastEyeTest);
+  box.textContent = st.known ? eyeTestReply(st).replace(' You can find one near you in the Lenskart store locator.', '') : 'Not set. Add the month of your last eye test to get a yearly reminder.';
+  box.className = `micro-status${st.overdue ? ' eye-test-overdue' : ''}`;
+  const link = $('eye-test-store');
+  if (link) link.hidden = !(st.overdue || st.dueSoon);
+}
+
 function renderAll() {
+  renderEyeTest();
+  renderEyeCard();
   els.cloudConsent.checked = memory.state.settings.cloudConsent;
   const ttsOn = memory.state.settings.voiceOutputEnabled;
   els.btnTtsToggle.setAttribute('aria-pressed', String(ttsOn));
@@ -693,7 +712,12 @@ async function submitMessage(text, inputMode = 'text') {
     if (memory.state.settings.voiceOutputEnabled) speakLocalFallback(res.reply, res.lang);
     return;
   }
-  speakIfAvailable(res.reply, res.lang, res.parts);
+  if (res.action === 'start-blink') startBlinkSession(res.reply);
+  else speakIfAvailable(res.reply, res.lang, res.parts);
+  if (res.action === 'show-summary') {
+    $('eye-summary').open = true;
+    $('eye-summary').scrollIntoView?.({ block: 'center' });
+  }
 }
 
 // A panel with call buttons, so the numbers are never scrolled out of view.
@@ -1241,6 +1265,7 @@ els.btnClear.addEventListener('click', () => {
   els.chatInput.value = '';
   els.cameraInput.value = '';
   stopEyeBreakTimer();
+  stopBlinkSession();
   stopRitualTimerOnly();
   stopBreathTimer();
   if ($('urgent-help')) $('urgent-help').hidden = true;
@@ -1434,6 +1459,195 @@ $('btn-camera-to-meal')?.addEventListener('click', () => {
   }
   els.mealItemsInput?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
   els.mealItemsInput?.focus?.();
+});
+
+// ---------- Yearly eye-test reminder (on this phone) ----------
+$('eye-test-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('eye-test-month')?.value; // YYYY-MM
+  const date = v ? { year: Number(v.slice(0, 4)), month: Number(v.slice(5, 7)) - 1 } : null;
+  if (!date) return;
+  memory.state.settings.lastEyeTest = date;
+  memory._persist();
+  renderAll();
+});
+
+// ---------- Eye Detective ----------
+let blinkTimer = null;
+let blinkAudio = null;
+
+function renderEyeCard() {
+  const { state } = memory;
+  const trial = state.eyeTrial;
+  const now = { lastEyeTest: state.settings.lastEyeTest };
+  const st = trialStatus(trial);
+  const r = trialResult(trial, now);
+  const running = st.state === 'running';
+  const compared = Boolean(r && r.verdict !== 'too-early');
+  $('eye-sample').hidden = !trial?.isSample;
+  $('eye-days').hidden = !trial;
+  if (trial) {
+    $('eye-days').innerHTML = trial.schedule.map((type, i) => `<i class="${type === 'blink' ? 'is-blink' : ''}${running && i === st.index ? ' is-today' : ''}">${trial.scores[i] ?? ''}</i>`).join('');
+    $('eye-days').setAttribute('aria-label', `${TRIAL_DAYS} days, ${st.scored} with a score. Green days are blink days.`);
+  }
+  const finding = st.state === 'done' ? resultReply(r).replace(/^Sample data\. /, '') : '';
+  const cut = compared ? finding.indexOf('. ') + 1 : finding.length;
+  // The bars already show the averages, so the text under them skips that sentence.
+  $('eye-more').textContent = finding.slice(cut).replace(/^\s*Your eyes averaged .*? tired\.\s*/, '');
+  $('eye-now').textContent = st.state === 'none' ? '' : st.state === 'done' ? finding.slice(0, cut)
+    : `Day ${st.day} of ${TRIAL_DAYS}: ${st.today === 'blink' ? `blink day, ${st.sessionsToday} of ${BLINK.perDay} sessions done` : 'skip day, no blink session'}.${st.todayScore === null ? ' Add your score this evening.' : ` Today's score: ${st.todayScore}.`}`;
+  $('eye-result').hidden = !compared;
+  if (compared) {
+    for (const [k, v] of [['skip', r.skipMean], ['blink', r.blinkMean]]) {
+      $(`eye-bar-${k}`).style.width = `${v * 10}%`;
+      $(`eye-val-${k}`).textContent = v.toFixed(1);
+    }
+  }
+  $('eye-score-form').hidden = !running;
+  if (document.activeElement !== $('eye-screen')) $('eye-screen').value = trial?.screenHours ?? '';
+  $('btn-eye-start').hidden = running || Boolean(trial?.isSample);
+  $('btn-eye-start').textContent = st.state === 'done' ? 'Start a new 14 days' : 'Start my 14 days';
+  $('btn-blink').hidden = !running || st.today !== 'blink' || Boolean(blinkTimer);
+  $('btn-eye-stop').hidden = !trial || trial.isSample;
+  $('eye-store').hidden = !r?.suggestEyeTest;
+  const summary = optometristSummary(trial, now);
+  $('eye-summary').hidden = !summary;
+  $('eye-summary-text').textContent = summary || '';
+
+  const due = familyDue(state.family);
+  $('family-next').textContent = state.family.length ? familyReply(state.family) : "Who at home is due for an eye test? Add them, and you'll see who to call next.";
+  $('btn-family-asked').hidden = !due.length;
+  $('family-list').innerHTML = state.family.map((p, i) => `<li>${escapeHtml(familyLine(p))}${p.askedOn ? `. You asked on ${escapeHtml(p.askedOn)}` : ''} <button class="btn-link" type="button" data-family-remove="${i}" aria-label="Remove ${escapeHtml(p.name)}">Remove</button></li>`).join('');
+}
+
+function saveEyeState() { memory._persist(); renderAll(); }
+
+// Two soft tones say "close" and "open", so the session works with eyes shut.
+function blinkTone(freq) {
+  if (!blinkAudio || !memory.state.settings.voiceOutputEnabled) return;
+  try {
+    const t = blinkAudio.currentTime;
+    const osc = blinkAudio.createOscillator();
+    const gain = blinkAudio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.15, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    osc.connect(gain).connect(blinkAudio.destination);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  } catch {}
+}
+
+function stopBlinkSession() {
+  if (blinkTimer) clearInterval(blinkTimer);
+  blinkTimer = null;
+  if ($('blink-runner')) $('blink-runner').hidden = true;
+}
+
+function startBlinkSession() {
+  if (blinkTimer) return;
+  speech.stopAll();
+  try { blinkAudio = blinkAudio || new (window.AudioContext || window.webkitAudioContext)(); blinkAudio.resume?.(); } catch {}
+  if (memory.state.settings.voiceOutputEnabled) speakLocalFallback('Sit comfortably. On the low tone, close and gently squeeze. On the high tone, open.', 'en');
+  const t0 = Date.now() + BLINK.leadInSec * 1000;
+  let last = '';
+  const tick = () => {
+    const s = (Date.now() - t0) / 1000;
+    if (s >= blinkSeconds) return finishBlinkSession();
+    const part = s % BLINK.cycleSec;
+    const phase = s < 0 ? 'ready' : part < 1 ? 'close' : part < 2 ? 'squeeze' : 'open';
+    if (phase !== last) {
+      if (phase === 'close') blinkTone(330);
+      if (phase === 'open') blinkTone(660);
+      last = phase;
+      $('blink-phase').textContent = { ready: 'Get ready', close: 'Close', squeeze: 'Gently squeeze', open: 'Open' }[phase];
+      $('blink-eye').className = `blink-eye is-${phase}`;
+    }
+    $('blink-count').textContent = s < 0 ? `Starting in ${Math.ceil(-s)}` : `Blink ${Math.floor(s / BLINK.cycleSec) + 1} of ${BLINK.cycles}. The app times this and can't see your eyes.`;
+  };
+  blinkTimer = setInterval(tick, 100);
+  $('blink-runner').hidden = false;
+  tick();
+  renderEyeCard();
+  $('blink-runner').scrollIntoView?.({ block: 'center' });
+}
+
+function finishBlinkSession() {
+  stopBlinkSession();
+  const n = memory.state.eyeTrial?.isSample ? 0 : saveBlinkSession(memory.state.eyeTrial);
+  memory.addEntry({ pillar: 'environment', summary: `Guided blink session timed: ${BLINK.cycles} blinks (not checked by the app)`, value: blinkSeconds, unit: 'sec', provenance: PROVENANCE.APP_TIMER, localOnly: true });
+  renderAll();
+  if (memory.state.settings.voiceOutputEnabled) speakLocalFallback(n ? `Done. That's session ${n} today.` : 'Done.', 'en');
+}
+
+$('btn-blink').addEventListener('click', () => startBlinkSession());
+$('btn-blink-stop').addEventListener('click', () => { stopBlinkSession(); speech.stopAll(); renderEyeCard(); });
+$('btn-eye-start').addEventListener('click', () => { memory.state.eyeTrial = createTrial(); saveEyeState(); });
+$('btn-eye-stop').addEventListener('click', () => {
+  if (!window.confirm('Stop this eye test and delete its scores?')) return;
+  stopBlinkSession();
+  memory.state.eyeTrial = null;
+  saveEyeState();
+});
+$('eye-score').addEventListener('input', () => { $('eye-score-out').textContent = $('eye-score').value; });
+$('eye-score-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (saveScore(memory.state.eyeTrial, Number($('eye-score').value))) saveEyeState();
+});
+$('eye-screen').addEventListener('change', () => {
+  const v = $('eye-screen').value;
+  const n = Number(v);
+  if (!memory.state.eyeTrial || memory.state.eyeTrial.isSample) return;
+  memory.state.eyeTrial.screenHours = v === '' || !(n >= 0 && n <= 24) ? null : n;
+  memory._persist();
+});
+document.querySelectorAll('[data-eye-sample]').forEach((b) => b.addEventListener('click', () => {
+  const { state } = memory;
+  stopBlinkSession();
+  if (state.eyeTrial && !state.eyeTrial.isSample) state.realEyeTrial = state.eyeTrial; // keep the user's own test
+  state.eyeTrial = createSampleTrial(b.dataset.eyeSample);
+  saveEyeState();
+  $('eye-card').scrollIntoView?.({ block: 'start' });
+  speakIfAvailable(resultReply(trialResult(state.eyeTrial)), 'en');
+}));
+$('btn-eye-sample-clear').addEventListener('click', () => {
+  memory.state.eyeTrial = memory.state.realEyeTrial;
+  memory.state.realEyeTrial = null;
+  saveEyeState();
+});
+$('btn-eye-share').addEventListener('click', async () => {
+  const text = $('eye-summary-text').textContent;
+  const status = $('eye-share-status');
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Eye comfort summary', text }); status.textContent = 'Shared where you chose.'; }
+    else { await navigator.clipboard.writeText(text); status.textContent = 'Copied. Paste it wherever you like.'; }
+  } catch (err) {
+    status.textContent = err?.name === 'AbortError' ? 'Not shared.' : "Couldn't share it here. Show this screen instead.";
+  }
+});
+$('family-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('family-name').value.trim();
+  const v = $('family-month').value;
+  if (!name) return;
+  saveFamilyTest(memory.state.family, name, v ? { year: Number(v.slice(0, 4)), month: Number(v.slice(5, 7)) - 1 } : null);
+  e.target.reset();
+  saveEyeState();
+});
+$('family-list').addEventListener('click', (e) => {
+  const i = e.target.closest?.('[data-family-remove]')?.dataset.familyRemove;
+  if (i === undefined) return;
+  memory.state.family.splice(Number(i), 1);
+  saveEyeState();
+});
+$('btn-family-asked').addEventListener('click', () => {
+  const due = familyDue(memory.state.family)[0];
+  const person = memory.state.family.find((p) => p.name === due?.name);
+  if (!person) return;
+  person.askedOn = dayKey(new Date());
+  memory.addEntry({ pillar: 'belonging', summary: `Called ${person.name} and asked about an eye test`, value: 1, unit: 'call', provenance: PROVENANCE.USER_ENTERED, localOnly: true });
+  renderAll();
 });
 
 // ---------- Read text in a photo (on this phone) ----------
@@ -2789,7 +3003,7 @@ renderCapabilities();
 updateConnectivityUI();
 // Refresh "today" when the app is reopened, for example the next morning.
 document.addEventListener?.('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !eyeBreakTimer && !activeRitualId) renderAll();
+  if (document.visibilityState === 'visible' && !eyeBreakTimer && !activeRitualId && !blinkTimer) renderAll();
 });
 
 import { setupPillarCheckIn } from './pillarUI.mjs';

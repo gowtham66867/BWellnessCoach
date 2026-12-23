@@ -2,6 +2,7 @@
  * Internet tools. Free public APIs, no key, no account. Each one receives only
  * a place name or a topic, never the user's message, name, notes or memory.
  */
+export const OTHER_LINKS = Object.freeze(['www.lenskart.com']); // opened by the user only, never fetched
 export const LIVE_HOSTS = Object.freeze([
   'geocoding-api.open-meteo.com',
   'api.open-meteo.com',

@@ -126,3 +126,21 @@ test('UV is reported in WHO bands, with a sunglasses tip from UV 3', async () =>
     assert.match(r.reply, new RegExp(`UV ${Math.round(uv)} now`));
   }
 });
+
+test('eye-test reminder: dates parse, due dates are right, nothing leaves the phone', async () => {
+  const { parseEyeTestDate, eyeTestStatus } = await import('../src/core/eyeTest.mjs');
+  const now = new Date(2026, 11, 23);
+  assert.deepEqual(parseEyeTestDate('My last eye test was in March 2026', now), { year: 2026, month: 2 });
+  assert.deepEqual(parseEyeTestDate('eye test in october', now), { year: 2026, month: 9 });
+  assert.deepEqual(parseEyeTestDate('eye checkup 3 months ago', now), { year: 2026, month: 8 });
+  assert.equal(parseEyeTestDate('my eye test', now), null);
+  assert.equal(eyeTestStatus({ year: 2025, month: 2 }, now).overdue, true);
+  assert.equal(eyeTestStatus({ year: 2026, month: 0 }, now).dueSoon, true);
+  assert.equal(eyeTestStatus({ year: 2026, month: 8 }, now).dueLabel, 'September 2027');
+  const { agent, sent, memoryStore } = makeAgent();
+  memoryStore.setCloudConsent(true);
+  await agent.handle({ text: 'My last eye test was in March 2025' });
+  const r = await agent.handle({ text: 'When is my eye test due?' });
+  assert.match(r.reply, /overdue/);
+  assert.equal(sent.length, 0);
+});

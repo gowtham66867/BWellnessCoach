@@ -15,11 +15,17 @@ npm start       # then open http://localhost:8443
 ```
 
 ```bash
-npm test        # 164 automated tests
+npm test        # 179 automated tests
 npm run eval    # both evaluations, saved to eval/results/
 ```
 
 Keep the folder name `BWellnessCoach`, because the tests use it.
+
+## What makes it different
+
+**Eye Detective** tests a habit on you instead of just suggesting it. For 14 days it shuffles blink days and skip days, asks for one score a day, then says "keep it", "no clear difference" or "can't tell". If your eyes still feel bad, it suggests an eye test and prepares a summary for the optometrist. Tap a **sample** button to see day 14 now, with labelled made-up data.
+
+**Family Eye Check** tracks who at home is due. Try `Amma's last eye test was in March 2024`.
 
 ## Try this in two minutes
 
@@ -36,7 +42,7 @@ Under each reply, **How I decided** shows the steps the agent took.
 
 ## Why it fits Lenskart
 
-Eyes come first: eye breaks, UV warnings with a sunglasses tip, and text in photos read aloud. Six short audio rituals give people a reason to wear the glasses all day, and photos and private facts never leave the phone. See [SUBMISSION.md](SUBMISSION.md#why-this-matters-for-lenskart).
+Eyes come first: a 14-day personal blink test, a family eye-test list, eye breaks, UV warnings with a sunglasses tip, a yearly eye-test reminder, and text in photos read aloud. Six short audio rituals give people a reason to wear the glasses all day, and photos and private facts never leave the phone. See [SUBMISSION.md](SUBMISSION.md#why-this-matters-for-lenskart).
 
 ## How it works
 
@@ -52,7 +58,7 @@ Each message goes through six stages: **guard, plan, check permission, act, veri
 
 ## Results
 
-The latest agent evaluation is in [eval/results/agent-eval.md](eval/results/agent-eval.md): 45 of 45 cases pass, and the scripted conversation costs ₹0.00. We wrote these cases ourselves, so they are not an independent benchmark. Internet replies in the default run are recorded; use `node eval/agent-eval.mjs --live` for the real services.
+The latest agent evaluation is in [eval/results/agent-eval.md](eval/results/agent-eval.md): 67 of 67 cases pass, and the scripted conversation costs ₹0.00. We wrote these cases ourselves, so they are not an independent benchmark. Internet replies in the default run are recorded; use `node eval/agent-eval.mjs --live` for the real services.
 
 ## Sarvam voice
 
@@ -66,6 +72,7 @@ Replies that contain anything personal always use the phone's own voice, so priv
 
 ## Limits
 
+- **Eye Detective:** scores are self-reported, the wearer knows which days are blink days, and the app can't see blinks. The result is a personal signal, not medical proof. There are no notifications, so you open the app to add a score.
 - **Speech input:** browser speech recognition is off by default and may send audio to the browser's provider. It is not offline. Type private facts.
 - **No language model:** the agent understands common phrasing in English, Hindi and Hinglish, and will miss unusual wording.
 - **Safety replies:** urgent-help detection uses patterns and is not a clinical screen. The helpline numbers are for India.

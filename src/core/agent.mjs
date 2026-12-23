@@ -11,6 +11,11 @@ import { inspectUntrustedText, redactPII } from './privacy.mjs';
 import { detectLanguage, pickLang } from './language.mjs';
 import { FactMemory, factTokens, parseFact } from './facts.mjs';
 import { getWeather, getAirQuality, lookUpTopic, uvBand } from './liveTools.mjs';
+import { parseEyeTestDate, eyeTestStatus, eyeTestReply } from './eyeTest.mjs';
+import {
+  BLINK, TRIAL_DAYS, blinkSeconds, createTrial, familyLine, familyMember, familyReply, optometristSummary,
+  parseEyeCommand, resultReply, saveFamilyTest, saveScore, trialResult, trialStatus,
+} from './eyeDetective.mjs';
 import { NEXT_ACTION_PRIORITY } from './brief.mjs';
 import { PILLARS, PROVENANCE } from './memory.mjs';
 
@@ -23,6 +28,9 @@ export const TOOLS = Object.freeze({
   forget_fact: { where: 'phone', effect: 'deletes matching facts', permission: 'automatic for one topic' },
   forget_all: { where: 'phone', effect: 'deletes all facts', permission: 'asks the user to confirm' },
   week_plan: { where: 'phone', effect: 'reads memory', permission: 'automatic' },
+  eye_test: { where: 'phone', effect: 'saves or reads the last eye-test month', permission: 'automatic, because the user stated it' },
+  eye_detective: { where: 'phone', effect: 'runs a 14-day blink test and saves one score a day', permission: 'asks before starting' },
+  family_eye_check: { where: 'phone', effect: "saves or reads a family member's last eye-test month", permission: 'automatic, because the user stated it' },
   weather: { where: 'internet', effect: 'sends a place name only', permission: 'needs Internet answers ON' },
   air_quality: { where: 'internet', effect: 'sends a place name only', permission: 'needs Internet answers ON' },
   look_up: { where: 'internet', effect: 'sends a topic only', permission: 'needs Internet answers ON' },
@@ -46,6 +54,11 @@ export const SAY = Object.freeze({
   forgot: { en: 'Done. I deleted that.', hi: 'हो गया। मैंने उसे मिटा दिया।', hinglish: 'Ho gaya. Maine use delete kar diya.' },
   nothingToForget: { en: "I don't have anything like that saved.", hi: 'मेरे पास ऐसा कुछ सेव नहीं है।', hinglish: 'Mere paas aisa kuch save nahi hai.' },
   help: { en: 'You can tell me about your day, ask what you told me earlier, or ask what to do next. With Internet answers on, I can also check weather and air quality.', hi: 'आप मुझे अपने दिन के बारे में बता सकते हैं, पहले बताई बात पूछ सकते हैं, या पूछ सकते हैं कि आगे क्या करें।', hinglish: 'Aap mujhe apne din ke baare mein bata sakte hain, pehle batayi baat pooch sakte hain, ya pooch sakte hain ki aage kya karein.' },
+  eyeOffer: { en: "Let's find out why. For 14 days I'll pick blink days and skip days, and ask you for one score a day. Shall I start?", hi: 'चलिए पता लगाते हैं क्यों। 14 दिन तक मैं कुछ दिन पलक झपकाने वाले और कुछ दिन बिना उसके चुनूंगा, और रोज़ एक स्कोर पूछूंगा। शुरू करूं?', hinglish: 'Chaliye pata lagate hain kyun. 14 din tak main kuch blink days aur kuch skip days chununga, aur roz ek score poochunga. Shuru karun?' },
+  eyeNotStarted: { en: "Okay, I haven't started it.", hi: 'ठीक है, मैंने शुरू नहीं किया।', hinglish: 'Theek hai, maine shuru nahi kiya.' },
+  eyeAskScore: { en: 'How do your eyes feel now, from 0 for fine to 10 for very dry or tired?', hi: 'आपकी आंखें अभी कैसी हैं? 0 मतलब ठीक, 10 मतलब बहुत सूखी या थकी हुई।', hinglish: 'Aapki aankhein abhi kaisi hain? 0 matlab theek, 10 matlab bahut dry ya thaki hui.' },
+  eyeBadScore: { en: 'Please give me a whole number from 0 to 10.', hi: 'कृपया 0 से 10 के बीच एक पूरा अंक बताएं।', hinglish: 'Please 0 se 10 ke beech ek number batayein.' },
+  eyeScoreSaved: { en: "Saved today's eye score on this phone.", hi: 'आज का आंखों का स्कोर इस फ़ोन पर सेव कर लिया।', hinglish: 'Aaj ka eye score is phone par save kar liya.' },
   unverified: { en: "I couldn't confirm that answer, so I won't say it.", hi: 'मैं इस जवाब की पुष्टि नहीं कर पाया, इसलिए नहीं बताऊंगा।', hinglish: 'Main is jawab ko confirm nahi kar paya, isliye nahi bataunga.' },
 });
 
@@ -81,6 +94,7 @@ export class WellnessAgent {
     this.facts = new FactMemory(memoryStore);
     this.fetchImpl = fetchImpl;
     this.awaitingForgetAll = false;
+    this.awaitingEyeStart = false;
   }
 
   /** Split "slept 5 hours and I feel stressed" only when each part stands alone. */
@@ -107,12 +121,26 @@ export class WellnessAgent {
     if (detectUrgentHelp(t) || inspectUntrustedText(t, 'user').blocked) return [{ tool: 'wellness_coach', why: 'safety reply' }];
     if (redactions.length) return [{ tool: 'secret', why: 'private value found' }];
     if (this.awaitingForgetAll) return [{ tool: 'forget_all', args: { confirmed: /^(?:yes|yeah|yep|haan|ha|हां|हाँ)\b/i.test(t) }, why: 'answer to my question' }];
+    if (this.awaitingEyeStart) {
+      this.awaitingEyeStart = false;
+      if (/^(?:yes|yeah|yep|ok(?:ay)?|sure|start|haan|ha|हां|हाँ)\b|^(?:हां|हाँ)/i.test(t)) return [{ tool: 'eye_detective', args: { do: 'start' }, why: 'you said yes' }];
+      if (/^(?:no|nope|not now|nahi+n?|नहीं)/i.test(t)) return [{ tool: 'eye_detective', args: { do: 'declined' }, why: 'you said no' }];
+    }
     if (/^(?:please\s+)?(?:forget|delete|bhool\s+ja\w*)\b/i.test(t)) {
       return /\b(?:everything|all|sab)\b/i.test(t) ? [{ tool: 'forget_all', args: {}, why: 'delete request' }] : [{ tool: 'forget_fact', args: { text: t }, why: 'delete request' }];
     }
     if (/^(?:hi|hello|hey|namaste|help|good (?:morning|evening|afternoon)|नमस्ते)[\s!.]*$/i.test(t) || /^(?:what can you do|aap kya kar sakte)\b/i.test(t)) return [{ tool: 'help', why: 'greeting or help' }];
     if (/\b(?:what do you (?:know|remember) about me|what have i told you|list (?:my )?facts)\b/i.test(t)) return [{ tool: 'list_facts', why: 'asked for memory' }];
     if (/\b(?:weekly|week|full|poora)\s*(?:ka\s+)?plan\b|साप्ताहिक/i.test(t)) return [{ tool: 'week_plan', why: 'asked for a plan' }];
+    const eye = parseEyeCommand(t, { trialRunning: trialStatus(this.memory.state.eyeTrial).state === 'running', asking: ASKING.test(t) });
+    if (eye) return [{ tool: 'eye_detective', args: eye, why: { offer: 'your eyes feel tired', score: 'you gave an eye score', result: 'asked what the eye test found' }[eye.do] || 'eye test request' }];
+    if (/\b(?:family|ghar)\b.*\beye|\beye.*\b(?:family|ghar)\b|\bwho\b.*\beye\s*(?:test|check)/i.test(t)) return [{ tool: 'family_eye_check', args: {}, why: 'asked about family eye tests' }];
+    if (/\beye\s*(?:test|check\s*-?\s*up|check|exam(?:ination)?)\b|aa?nkh\w*\s+(?:ki\s+)?(?:jaanch|test|check)|आंखों की जांच/i.test(t)) {
+      const date = ASKING.test(t) ? null : parseEyeTestDate(t);
+      const person = familyMember(t);
+      if (person) return [{ tool: 'family_eye_check', args: { person, date, asking: ASKING.test(t) }, why: date ? `you told me about ${person}'s eye test` : `about ${person}'s eye test` }];
+      return [{ tool: 'eye_test', args: { date }, why: date ? 'you told me your last eye test' : 'asked about eye tests' }];
+    }
 
     const live = this._live(t);
     if (live) {
@@ -163,7 +191,7 @@ export class WellnessAgent {
     const label = (id) => PILLARS.find((p) => p.id === id).label;
     const focus = [...NEXT_ACTION_PRIORITY].sort((a, b) => counts[a] - counts[b]).slice(0, 3);
     const step = {
-      environment: 'one 20-second eye break each work hour', stress: '36 seconds of slow breathing after lunch', food: 'note one meal a day',
+      environment: 'one guided blink session each workday', stress: '36 seconds of slow breathing after lunch', food: 'note one meal a day',
       exercise: 'a 20-minute walk on three days', sleep: 'the same bedtime on weeknights', belonging: 'one short call to someone you like',
     };
     const days = ['Mon to Tue', 'Wed to Thu', 'Fri to Sun'];
@@ -176,6 +204,51 @@ export class WellnessAgent {
       }),
       data: counts,
     };
+  }
+
+  _eyeDetective(args, lang) {
+    const { state } = this.memory;
+    const say = (k) => ({ reply: pickLang(lang, SAY[k]) });
+    const st = trialStatus(state.eyeTrial);
+    const now = { lastEyeTest: state.settings.lastEyeTest };
+    const result = () => ({ reply: resultReply(trialResult(state.eyeTrial, now)), note: state.eyeTrial?.isSample ? 'sample data' : 'compared your own scores' });
+    switch (args.do) {
+      case 'offer':
+        if (st.state === 'running') return say('eyeAskScore');
+        if (st.state === 'done') return result();
+        this.awaitingEyeStart = true;
+        return { ...say('eyeOffer'), status: 'waiting', note: 'needs your yes' };
+      case 'declined': return say('eyeNotStarted');
+      case 'start': {
+        if (st.state === 'running') return { reply: `It's already running. Today is day ${st.day} of ${TRIAL_DAYS}, a ${st.today} day.` };
+        state.eyeTrial = state.eyeTrial?.isSample && state.realEyeTrial ? state.realEyeTrial : createTrial();
+        state.realEyeTrial = null;
+        this.memory._persist();
+        const s = trialStatus(state.eyeTrial);
+        if (s.state === 'done') return result();
+        return { reply: `Started. Today is day ${s.day} of ${TRIAL_DAYS}, a ${s.today} day. ${s.today === 'blink' ? `Do up to ${BLINK.perDay} one-minute blink sessions.` : 'Skip the blink session today.'} Give me your eye score this evening.`, note: 'blink and skip days shuffled in pairs' };
+      }
+      case 'stop':
+        if (st.state === 'none') return { reply: "There's no eye test running." };
+        state.eyeTrial = state.realEyeTrial;
+        state.realEyeTrial = null;
+        this.memory._persist();
+        return { reply: 'Stopped, and I deleted its scores.' };
+      case 'score':
+        if (st.state !== 'running') return { reply: "There's no eye test running, so I didn't save that. Say: start Eye Detective." };
+        if (!saveScore(state.eyeTrial, args.score)) return say('eyeBadScore');
+        this.memory._persist();
+        return { ...say('eyeScoreSaved'), note: `day ${st.day} of ${TRIAL_DAYS}` };
+      case 'blink':
+        return st.state === 'running' && st.today === 'skip'
+          ? { reply: "Today is a skip day, so leave the blink session for a blink day. That's how we find out if it works." }
+          : { reply: `Sit down first, and don't do this while walking or driving. ${blinkSeconds} seconds, starting now.`, action: 'start-blink' };
+      case 'summary': {
+        const text = optometristSummary(state.eyeTrial, now);
+        return { reply: text ? 'Your summary for the optometrist is ready on this phone. Nothing is sent until you share it.' : "There's no finished eye test to summarise yet.", action: text ? 'show-summary' : undefined };
+      }
+      default: return result();
+    }
   }
 
   async _run(step, ctx) {
@@ -246,6 +319,25 @@ export class WellnessAgent {
       }
       case 'secret_asked': return this.facts.all.some((f) => f.secret) ? say('secretAsked') : say('notTold');
       case 'week_plan': return this._weekPlan(lang);
+      case 'eye_test': {
+        if (step.args.date) {
+          this.memory.state.settings.lastEyeTest = step.args.date;
+          this.memory._persist();
+        }
+        const status = eyeTestStatus(this.memory.state.settings.lastEyeTest);
+        return { reply: (step.args.date ? 'Saved on this phone. ' : '') + eyeTestReply(status), note: status.known ? `due ${status.dueLabel}` : 'no date saved' };
+      }
+      case 'eye_detective': return this._eyeDetective(step.args, lang);
+      case 'family_eye_check': {
+        const { person, date, asking } = step.args;
+        const { family } = this.memory.state;
+        if (!person) return { reply: familyReply(family) };
+        const known = family.find((p) => p.name.toLowerCase() === person.toLowerCase());
+        if (asking) return known ? { reply: `${familyLine(known)}.` } : { reply: `You haven't told me when ${person}'s last eye test was.`, note: 'nothing stored, so no guess' };
+        const saved = saveFamilyTest(family, person, date);
+        this.memory._persist();
+        return { reply: `Saved on this phone. ${familyReply([saved])}`, note: 'saved for family, not for you' };
+      }
       case 'ask_place': return say('whichPlace');
       case 'no_news': return say('noNews');
       case 'help': return say('help');
@@ -285,9 +377,10 @@ export class WellnessAgent {
     const lang = detectLanguage(raw);
     const urgent = detectUrgentHelp(raw);
     const blocked = inspectUntrustedText(raw, 'user').blocked;
+    if (urgent || blocked) this.awaitingEyeStart = false; // a later "yes" must not start a test
     add('Guard', urgent ? 'Urgent help needed' : blocked ? 'Unsafe request blocked' : redactions.length ? `Hid ${redactions.length} private value(s)` : 'Nothing unsafe or secret', urgent || blocked ? 'blocked' : 'ok');
 
-    const parts = urgent || blocked || redactions.length || this.awaitingForgetAll ? [raw] : this._split(raw);
+    const parts = urgent || blocked || redactions.length || this.awaitingForgetAll || this.awaitingEyeStart ? [raw] : this._split(raw);
     const plan = parts.flatMap((p) => this._planOne(p, redactions).map((s) => ({ ...s, text: p })));
     add('Plan', `${plan.length} step${plan.length === 1 ? '' : 's'}: ${plan.map((s) => `${s.tool.replace(/_/g, ' ')} (${s.why})`).join(' → ')}`);
 
@@ -329,7 +422,7 @@ export class WellnessAgent {
     if (!plan.some((s) => s.tool === 'wellness_coach') && !usedNet) {
       this.costLog.record({ route: 'on-device', connectivity: isOnline ? 'online' : 'offline', language: lang, latencyMs: Date.now() - t0, reason: `agent:${plan.map((s) => s.tool).join('+')}`, redactionsCount: redactions.length });
     }
-    return { reply, parts: replies, lang: outLang, trace, plan, urgent: urgentOut?.urgent, blocked: Boolean(blocked), usedInternet: usedNet, entries: outs.map((o) => o.entry).filter(Boolean), latencyMs: Date.now() - t0 };
+    return { reply, parts: replies, lang: outLang, trace, plan, urgent: urgentOut?.urgent, action: outs.find((o) => o.action)?.action, blocked: Boolean(blocked), usedInternet: usedNet, entries: outs.map((o) => o.entry).filter(Boolean), latencyMs: Date.now() - t0 };
   }
 
   /** Text read by the camera is data. It is quoted back and never obeyed. */

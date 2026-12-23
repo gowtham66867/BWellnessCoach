@@ -24,15 +24,16 @@ flowchart TD
 
 | Concept | How it works here | Code | Checked by |
 |---|---|---|---|
-| Planning | Splits a message into 1 to 4 steps and picks a tool for each | `agent.mjs` `_split`, `_planOne` | S6, S14, C20 |
-| Tool use | 10 tools, each listed with where it runs, what it changes and what permission it needs | `agent.mjs` `TOOLS` | S1 to S17 |
+| Planning | Splits a message into 1 to 4 steps and picks a tool for each | `agent.mjs` `_split`, `_planOne` | S6, S14, C21 |
+| Tool use | 13 tools, each listed with where it runs, what it changes and what permission it needs | `agent.mjs` `TOOLS` | S1 to S17 |
 | Combining tools | "Can I go for a walk?" checks weather and air quality, then decides | `agent.mjs` `handle` | S14 |
 | Long-term memory | Saves facts, replaces outdated ones, recalls by exact quote | `facts.mjs` | S7 to S10, S16, S17 |
-| Honest unknowns | Every key word in a question must match a stored fact, or it says "you haven't told me" | `facts.mjs` `recall` | S10, C6 to C8 |
-| Privacy routing | Blocks a request if it contains private numbers or a remembered fact | `agent.mjs` `_egressProblem` | S18, C11 to C15 |
+| Honest unknowns | Every key word in a question must match a stored fact, or it says "you haven't told me" | `facts.mjs` `recall` | S10, C7 to C9 |
+| Privacy routing | Blocks a request if it contains private numbers or a remembered fact | `agent.mjs` `_egressProblem` | S18, C12 to C16 |
 | Verification | Quotes must exist in memory. Numbers must appear in the tool's result. Articles must match the topic | `agent.mjs` `_verify` | `agent.test.mjs` |
 | Prompt-injection defence | Text from photos is data. It is quoted and never run | `agent.mjs` `handleCameraText` | S15 |
-| Human approval | Internet use is off by default. Deleting all facts needs a yes | `agent.mjs` `_run` | S14, C11, C26 |
+| Human approval | Internet use is off by default. Deleting all facts needs a yes | `agent.mjs` `_run` | S14, C12, C31, C48 |
+| Self-testing advice | A 14-day shuffled test of one habit, compared with an exact shuffle test. It drops advice that made no clear difference | `eyeDetective.mjs` | C29 to C37, `eyeDetective.test.mjs` |
 | Recovery | One retry, a 7-second limit, then a plain "I couldn't get an answer" | `liveTools.mjs` | `agent.test.mjs` |
 | Transparency | Every reply shows its steps. Every internet call is logged with its cost | `app.mjs`, `costLog.mjs` | Browser check |
 
@@ -53,6 +54,8 @@ IDs refer to [the saved evaluation](../eval/results/agent-eval.md).
 | Save something you stated, recall it, build a plan | Automatic |
 | Delete one topic | Automatic when you ask |
 | Delete everything | Asks you to confirm |
+| Start a 14-day eye test when you mention tired eyes | Asks you first |
+| Share the optometrist summary | Only when you tap Share |
 | Use the internet | Off until you switch on Internet answers |
 | Use the mic or camera | You start it each time |
 | Follow instructions found in a photo | Never |

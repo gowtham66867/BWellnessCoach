@@ -1,6 +1,6 @@
 // Shared by BWellnessCoach/public and BWellnessCoach-static-preview (byte-identical).
 // Relative URLs resolve against the service worker's own location in both setups.
-const CACHE_NAME = 'b-wellness-coach-v48';
+const CACHE_NAME = 'b-wellness-coach-v49';
 const ASSETS = [
   './',
   './index.html',

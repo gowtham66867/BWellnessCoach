@@ -47,6 +47,13 @@ export function formatForSpeech(rawText) {
  * Returns null if no voice reports `localService === true` (never falls back to
  * a network voice for personal text).
  */
+// Female voices found on iPhone, Mac, Android and Windows, best first.
+export const HINDI_FEMALE_VOICES = Object.freeze(['lekha', 'kalpana', 'swara', 'kiyara']);
+export const FEMALE_VOICE_ORDER = Object.freeze([
+  'isha', 'veena', 'neerja', 'heera', 'kalpana', 'swara', 'lekha', 'samantha', 'karen', 'tessa', 'moira', 'serena',
+  'fiona', 'victoria', 'allison', 'ava', 'susan', 'zira', 'female',
+]);
+
 export function selectLocalTtsVoice(synth, targetLocale = 'en-IN') {
   if (!synth || typeof synth.getVoices !== 'function') return null;
   let voices;
@@ -61,8 +68,17 @@ export function selectLocalTtsVoice(synth, targetLocale = 'en-IN') {
   const targetLower = String(targetLocale || '').toLowerCase();
   const langPrefix = targetLower.split('-')[0];
 
-  // Prefer the better-sounding voices that phones let you download.
+  // One consistent female voice, close to the recorded Fola clip.
+  // Indian voices first, then other female voices, then anything local.
+  const nameOf = (v) => String(v.name || '').toLowerCase();
   const better = (v) => /enhanced|premium|siri|natural|neural/i.test(v.name || '');
+  // Hindi script needs a Hindi voice, so Hindi female voices go first for Hindi.
+  const order = langPrefix === 'hi' ? [...HINDI_FEMALE_VOICES, ...FEMALE_VOICE_ORDER] : FEMALE_VOICE_ORDER;
+  for (const want of order) {
+    const hit = localVoices.filter((v) => nameOf(v).includes(want));
+    const pick = hit.find((v) => better(v)) || hit[0];
+    if (pick) return pick;
+  }
   return (
     localVoices.find((v) => better(v) && String(v.lang || '').toLowerCase().startsWith(langPrefix)) ||
     localVoices.find((v) => String(v.lang || '').toLowerCase() === targetLower) ||

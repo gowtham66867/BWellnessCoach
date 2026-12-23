@@ -1,1 +1,72 @@
-{"model":null,"voice":null,"clips":{}}
+{
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Fola",
+ "clips": {
+  "59390937": {
+   "file": "59390937.m4a",
+   "lang": "en",
+   "text": "Thanks for telling me. If you like, the Stress ritual is 36 seconds of slow breathing."
+  },
+  "a3536c52": {
+   "file": "a3536c52.m4a",
+   "lang": "en",
+   "text": "Sleep logged. Remember, B glasses cannot measure REM/deep stages — only what you share."
+  },
+  "12e88b55": {
+   "file": "12e88b55.m4a",
+   "lang": "en",
+   "text": "Meal log ho gaya."
+  },
+  "420e9914": {
+   "file": "420e9914.m4a",
+   "lang": "en",
+   "text": "Nice movement! Note: heart rate is unavailable on B glasses unless you enter it manually."
+  },
+  "68eb4e53": {
+   "file": "68eb4e53.m4a",
+   "lang": "en",
+   "text": "Eye wellness tip: follow the 20-20-20 rule — look 20 feet away for 20 seconds every 20 minutes."
+  },
+  "55876be5": {
+   "file": "55876be5.m4a",
+   "lang": "en",
+   "text": "Good to hear you connected with someone."
+  },
+  "e627b2a5": {
+   "file": "e627b2a5.m4a",
+   "lang": "en",
+   "text": "Saved your health note locally. I am a wellness coach, not a doctor — consult a clinician for medical decisions."
+  },
+  "0a0164f8": {
+   "file": "0a0164f8.m4a",
+   "lang": "en",
+   "text": "Aankhon ke liye 20-20-20 rule follow karein — har 20 min mein 20 feet door 20 seconds dekhein."
+  },
+  "cb52a56a": {
+   "file": "cb52a56a.m4a",
+   "lang": "en",
+   "text": "Try a 25-minute focus block with 3 slow breaths before starting."
+  },
+  "d35a454b": {
+   "file": "d35a454b.m4a",
+   "lang": "en",
+   "text": "Got it. I'll remember that on this phone."
+  },
+  "80db7fae": {
+   "file": "80db7fae.m4a",
+   "lang": "en",
+   "text": "You haven't told me that, so I won't guess."
+  },
+  "d16b62ca": {
+   "file": "d16b62ca.m4a",
+   "lang": "en",
+   "text": "That looks private, so I hid it. I didn't save the value, and it never left your phone."
+  },
+  "37af70c6": {
+   "file": "37af70c6.m4a",
+   "lang": "en",
+   "text": "You shared something like that, but I chose not to keep it. I never store PINs, passwords or card numbers."
+  }
+ },
+ "provider": "Google Gemini"
+}

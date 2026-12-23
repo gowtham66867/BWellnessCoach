@@ -18,7 +18,8 @@ const FILE = path.join(DIR, 'manifest.json');
 const PROVIDER = (process.env.VOICE_PROVIDER || 'sarvam').toLowerCase();
 const SARVAM = PROVIDER === 'sarvam';
 const MODEL = SARVAM ? process.env.SARVAM_TTS_MODEL || 'bulbul:v3' : process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
-const VOICE = SARVAM ? process.env.SARVAM_SPEAKER || 'priya' : process.env.GEMINI_TTS_VOICE || 'Sulafat';
+// Fola is the voice of the Environment eye-break clip, so Google recordings default to it.
+const VOICE = SARVAM ? process.env.SARVAM_SPEAKER || 'priya' : process.env.GEMINI_TTS_VOICE || 'Fola';
 const LABEL = SARVAM ? 'Sarvam' : 'Google Gemini';
 const STYLE = 'Warm, calm and natural, like a kind wellness coach speaking softly to a friend. Relaxed pace.';
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -105,6 +106,7 @@ async function speak(text, key) {
     }
     const msg = String(json?.error?.message || `HTTP ${res.status}`).replaceAll(key, '***');
     if (res.status === 401 || res.status === 403 || /API key/i.test(msg)) throw new Error(`Key problem: ${msg}`);
+    if (res.status === 400 && /voice/i.test(msg)) throw new Error(`Google did not accept the voice "${VOICE}": ${msg}. Try GEMINI_TTS_VOICE=Sulafat (warm female) instead.`);
     if (res.status === 429) {
       if (/per ?day|daily/i.test(JSON.stringify(json))) throw new Error('DAILY_LIMIT');
       const s = Number((JSON.stringify(json).match(/"retryDelay":\s*"(\d+)/) || [])[1] || 25);

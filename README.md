@@ -58,7 +58,7 @@ npm run voice
 
 This asks for a Sarvam API key, records the app's fixed lines with Sarvam's Bulbul model, and saves them as audio files in `public/assets/voice/`. The key is not saved, and only the app's fixed, generic lines are sent to Sarvam. Until you run it, the app uses the phone's own voice.
 
-Replies that contain anything personal always use the phone's own voice, so private words are never sent to a cloud voice. To use Google Gemini instead, run `VOICE_PROVIDER=google npm run voice`.
+Replies that contain anything personal always use the phone's own voice, so private words are never sent to a cloud voice. To use the same female voice as the Environment eye-break clip (Fola, from Google), run `npm run voice:fola` with a Google AI Studio key. Without any recording, the app picks a female voice on the phone (for example Isha or Lekha), so every ritual sounds alike.
 
 ## Limits
 

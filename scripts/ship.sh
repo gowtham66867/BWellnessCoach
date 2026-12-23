@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Finish the submission. Run all steps, or one:
 #   bash scripts/ship.sh            voice, test, deploy, push
-#   bash scripts/ship.sh voice | test | deploy | push
+#   bash scripts/ship.sh voice | fola | test | deploy | push
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ONLY="${1:-all}"
@@ -17,6 +17,11 @@ if want voice; then
   else
     echo "Voice skipped. The phone's own voice will be used. Retry later with: bash scripts/ship.sh voice"
   fi
+fi
+
+if [ "$ONLY" = fola ]; then
+  step "Record every line in the Fola voice (paste a Google AI Studio key when asked; it is not saved)"
+  if npm run -s voice:fola -- 1; then npm run -s voice:fola || echo "Stopped early. Finished lines are kept."; fi
 fi
 
 if want test || want deploy; then

@@ -100,3 +100,14 @@ test('the browser may only contact the listed hosts, on both builds', () => {
   assert.ok(server.includes(csp));
   assert.deepEqual([...csp.match(/https:\/\/([a-z.-]+)/g)].map((u) => u.slice(8)).sort(), [...LIVE_HOSTS].sort());
 });
+
+test('the phone voice is one female voice, with a Hindi voice for Hindi', async () => {
+  const { selectLocalTtsVoice } = await import('../src/core/speech.mjs');
+  const v = (list) => ({ getVoices: () => list.map((s) => ({ name: s.split('|')[0], lang: s.split('|')[1], localService: true })) });
+  const mac = v(['Rishi|en-IN', 'Samantha|en-US', 'Lekha|hi-IN']);
+  const iphone = v(['Rishi|en-IN', 'Isha (Enhanced)|en-IN', 'Lekha|hi-IN']);
+  assert.equal(selectLocalTtsVoice(mac, 'en-IN').name, 'Lekha');
+  assert.equal(selectLocalTtsVoice(iphone, 'en-IN').name, 'Isha (Enhanced)');
+  assert.equal(selectLocalTtsVoice(iphone, 'hi-IN').name, 'Lekha');
+  assert.equal(selectLocalTtsVoice(v(['Rishi|en-IN']), 'en-IN').name, 'Rishi');
+});

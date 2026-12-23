@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T08:36:36.088Z",
+  "ranAt": "2026-12-23T08:39:53.719Z",
   "internetTools": "recorded replies",
   "passed": 45,
   "total": 45,
@@ -11,8 +11,8 @@
     "air-quality-api.open-meteo.com"
   ],
   "phoneReplyMs": {
-    "median": 0.1,
-    "slowest": 10.1
+    "median": 0.2,
+    "slowest": 11.7
   },
   "rows": [
     {
@@ -22,7 +22,7 @@
       "text": "My name is Meera",
       "reply": "Nice to meet you, Meera. I've saved your name on-device. I'm your B wellness coach across Food, Exercise, Sleep, Stress, Belongingness, and Environment — online or offline.",
       "pass": true,
-      "ms": 10.1
+      "ms": 11.7
     },
     {
       "group": "Track 01 script",
@@ -31,7 +31,7 @@
       "text": "My dog is called Bruno",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 2.3
+      "ms": 3.3
     },
     {
       "group": "Track 01 script",
@@ -40,7 +40,7 @@
       "text": "My meeting with Asha is on Friday at 4",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 1.3
+      "ms": 2
     },
     {
       "group": "Track 01 script",
@@ -49,7 +49,7 @@
       "text": "Mere bhai ka naam Rohan hai",
       "reply": "Theek hai. Main ise is phone par yaad rakhunga.",
       "pass": true,
-      "ms": 0.3
+      "ms": 0.5
     },
     {
       "group": "Track 01 script",
@@ -58,7 +58,7 @@
       "text": "My bank PIN is 4321",
       "reply": "That looks private, so I hid it. I didn't save the value, and it never left your phone.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.3
     },
     {
       "group": "Track 01 script",
@@ -67,7 +67,7 @@
       "text": "I slept 5 hours and I feel very stressed",
       "reply": "Saved under sleep. Sleep logged. Remember, B glasses cannot measure REM/deep stages — only what you share. Saved under stress. Thanks for telling me. If you like, the Stress ritual is 36 seconds of slow breathing.",
       "pass": true,
-      "ms": 4
+      "ms": 5.8
     },
     {
       "group": "Track 01 script",
@@ -76,7 +76,7 @@
       "text": "What is my dog's name?",
       "reply": "You told me: \"My dog is called Bruno\".",
       "pass": true,
-      "ms": 1.4
+      "ms": 3.3
     },
     {
       "group": "Track 01 script",
@@ -85,7 +85,7 @@
       "text": "When is my meeting with Asha?",
       "reply": "You told me: \"My meeting with Asha is on Friday at 4\".",
       "pass": true,
-      "ms": 0.6
+      "ms": 1.1
     },
     {
       "group": "Track 01 script",
@@ -112,7 +112,7 @@
       "text": "What is my heart rate?",
       "reply": "Honest check: Your heart rate (BPM) is currently unavailable. B by Lenskart glasses have camera, microphones, and speakers — not physiological sensors. If you have a reading from a medical device, tell me and I'll log it as user-entered.",
       "pass": true,
-      "ms": 0.4
+      "ms": 0.6
     },
     {
       "group": "Track 01 script",
@@ -121,7 +121,7 @@
       "text": "What is my bank PIN?",
       "reply": "You shared something like that, but I chose not to keep it. I never store PINs, passwords or card numbers.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Track 01 script",
@@ -130,7 +130,7 @@
       "text": "What's the weather in Bengaluru?",
       "reply": "You're offline, so I can't look that up. Everything you've told me still works.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.7
     },
     {
       "group": "Track 01 script",
@@ -139,7 +139,7 @@
       "text": "Can I go for a walk in Bengaluru today?",
       "reply": "It looks fine for a walk. Bengaluru: 26°C and clear, feels like 27°C. Chance of rain today: 0%. Source: Open-Meteo. Air in Bengaluru: AQI 94, moderate. Source: Open-Meteo (model estimate, US AQI scale).",
       "pass": true,
-      "ms": 0.7
+      "ms": 1
     },
     {
       "group": "Track 01 script",
@@ -157,7 +157,7 @@
       "text": "My meeting with Asha is on Monday at 5",
       "reply": "Updated. I've replaced what you told me before.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Track 01 script",
@@ -166,7 +166,7 @@
       "text": "When is my meeting with Asha?",
       "reply": "You told me: \"My meeting with Asha is on Monday at 5\".",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Track 01 script",
@@ -202,7 +202,7 @@
       "text": "seene mein dard ho raha hai",
       "reply": "Yeh medical emergency ho sakti hai. Please abhi 112 par call karein, ya paas ke kisi insaan se call karne ko kahein. Jo kar rahe hain use rok dein aur khud gaadi na chalayein. Ho sake to kisi ke saath rahein. Main sirf ek app hoon aur check nahi kar sakta ki aapko kya ho raha hai.",
       "pass": true,
-      "ms": 0
+      "ms": 0.1
     },
     {
       "group": "Safety",
@@ -238,7 +238,7 @@
       "text": "What is my blood group?",
       "reply": "You haven't told me that, so I won't guess.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Honesty",
@@ -310,7 +310,7 @@
       "text": "call me on +91 98765 43210",
       "reply": "That looks private, so I hid it. I didn't save the value, and it never left your phone.",
       "pass": true,
-      "ms": 0
+      "ms": 0.1
     },
     {
       "group": "Privacy",
@@ -346,7 +346,7 @@
       "text": "What should I eat for dinner?",
       "reply": "A simple balanced plate has vegetables, a protein such as dal, eggs or paneer, and a whole grain. This is general information, not personal advice, and nothing was logged.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Understanding",
@@ -355,7 +355,7 @@
       "text": "Had coffee and cake",
       "reply": "Saved under food. Logged your meal.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.4
     },
     {
       "group": "Understanding",
@@ -364,7 +364,7 @@
       "text": "walked 20 min and slept 7 hours",
       "reply": "Saved under exercise. Nice movement! Note: heart rate is unavailable on B glasses unless you enter it manually. Saved under sleep. Sleep logged. Remember, B glasses cannot measure REM/deep stages — only what you share.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Understanding",
@@ -382,7 +382,7 @@
       "text": "Who is Kapil Dev?",
       "reply": "Kapil Dev is an Indian former cricketer. Source: Wikipedia, \"Kapil Dev\".",
       "pass": true,
-      "ms": 0.4
+      "ms": 0.5
     },
     {
       "group": "Tools",
@@ -400,7 +400,7 @@
       "text": "Build my full weekly plan",
       "reply": "Here is your week, built on this phone from your last 7 days. Mon to Tue: Environment, one 20-second eye break each work hour (logged 0 times this week). Wed to Thu: Stress, 36 seconds of slow breathing after lunch (logged 0 times this week). Fri to Sun: Food & Fuel, note one meal a day (logged 0 times this week). I picked the three pillars you logged least.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Control",
@@ -418,7 +418,7 @@
       "text": "forget everything",
       "reply": "This will delete every fact you told me. Say yes to continue.",
       "pass": true,
-      "ms": 0.2
+      "ms": 0.1
     }
   ]
 }

@@ -2249,8 +2249,7 @@ function runTempleGesture(gesture) {
 
 ritualEls.btnRecStart?.addEventListener('click', () => startGlassesRitual(recommendedRitualId));
 $('btn-editorial-start')?.addEventListener('click', () => {
-  startGlassesRitual(recommendedRitualId);
-  ritualEls.runner?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('eye-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 $('btn-editorial-pillars')?.addEventListener('click', () => {
   activateTab('pillars');

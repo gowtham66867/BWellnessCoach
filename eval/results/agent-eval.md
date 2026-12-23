@@ -1,10 +1,10 @@
 # Agent evaluation results
 
-- Run: 2026-12-23T10:24:24.723Z
+- Run: 2026-12-23T12:29:15.116Z
 - Result: **67/67 passed**
 - Cost of the Track 01 conversation: **₹0.00** (free services, no paid model)
 - Internet calls in that conversation: 4 (geocoding-api.open-meteo.com, api.open-meteo.com, air-quality-api.open-meteo.com)
-- Reply time on this computer, without internet: median 0.2 ms, slowest 12.5 ms
+- Reply time on this computer, without internet: median 0.2 ms, slowest 13.6 ms
 - Internet tools used: recorded replies
 - Not covered: speech recognition, voice quality, camera reading and real phones. These cases were written by the team, so they are not an independent benchmark.
 

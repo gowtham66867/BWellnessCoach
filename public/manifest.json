@@ -1,0 +1,9 @@
+{
+  "name": "B Wellness Coach — Unofficial Track 01 Prototype (not an official Lenskart product)",
+  "short_name": "B Coach (Proto)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}

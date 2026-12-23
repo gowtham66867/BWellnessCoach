@@ -1,0 +1,15 @@
+{
+  "name": "b-wellness-coach-track01",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first wellness agent for smart glasses, shown on a phone (unofficial Track 01 prototype).",
+  "scripts": {
+    "start": "node server.mjs",
+    "pretest": "bash scripts/sync-preview.sh",
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node eval/run-eval.mjs && node eval/agent-eval.mjs",
+    "voice": "node scripts/make-voice.mjs",
+    "sync": "bash scripts/sync-preview.sh"
+  }
+}

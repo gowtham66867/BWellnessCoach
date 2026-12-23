@@ -1,0 +1,8 @@
+_not_for_submission/
+node_modules/
+.env
+.env.*
+.local-certs/
+.firebase/
+.DS_Store
+*.log

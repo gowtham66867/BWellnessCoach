@@ -1,0 +1,13 @@
+# Exclude all non-runtime, local, test, doc, and secret files from Cloud Run source uploads.
+.git/
+.gitignore
+.env
+.env.*
+.local-certs/
+*.log
+*.md
+node_modules/
+tests/
+eval/
+scripts/
+.DS_Store

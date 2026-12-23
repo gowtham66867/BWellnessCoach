@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "b-wellness-prototype",
     "public": ".",
     "ignore": [
       "firebase.json",
@@ -7,7 +8,9 @@
       "**/.*",
       "**/node_modules/**",
       "README.md",
-      "DEPLOY_FIREBASE_SPARK.md"
+      "DEPLOY_FIREBASE_SPARK.md",
+      "*.log",
+      "deploy/**"
     ],
     "headers": [
       {

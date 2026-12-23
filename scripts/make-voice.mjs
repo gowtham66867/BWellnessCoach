@@ -125,8 +125,10 @@ async function main() {
   const todo = lines.filter((l) => !manifest.clips[l.key]).slice(0, Number(process.argv[2]) || Infinity);
   console.log(`${lines.length} lines in total, ${todo.length} to record with ${LABEL} ${MODEL} (${VOICE}).`);
   if (!todo.length) return;
-  const key = await askKey();
+  const key = (await askKey()).replace(/^['"\s]+|['"\s]+$/g, '').replace(/[^\x21-\x7e]/g, '');
   if (!key) { console.log('No key given. Nothing recorded.'); process.exitCode = 1; return; }
+  // Shows only the length and the first 3 characters, so a wrong paste is easy to spot.
+  console.log(`Key received: ${key.length} characters, starting "${key.slice(0, 3)}".`);
   let n = 0;
   try {
     for (const l of todo) {
@@ -153,6 +155,10 @@ async function main() {
         : err.message === 'NO_CREDITS' ? '\nSarvam credits ran out (HTTP 402). Finished clips are saved; other lines use the phone voice.'
         : `\nStopped: ${err.message}`
     );
+    if (/Key problem/.test(err.message)) {
+      console.log('Sarvam did not accept that key. Copy the full API key again from dashboard.sarvam.ai (API Keys), not the key name or ID.');
+    }
+    process.exitCode = 1;
   }
   console.log(`${n} new clips. ${Object.keys(manifest.clips).length} of ${lines.length} lines now use the ${LABEL} voice.`);
   execFileSync('bash', [fileURLToPath(new URL('./sync-preview.sh', import.meta.url))], { stdio: 'inherit' });

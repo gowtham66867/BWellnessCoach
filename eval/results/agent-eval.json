@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T08:09:50.966Z",
+  "ranAt": "2026-12-23T08:13:56.609Z",
   "internetTools": "recorded replies",
   "passed": 45,
   "total": 45,
@@ -11,8 +11,8 @@
     "air-quality-api.open-meteo.com"
   ],
   "phoneReplyMs": {
-    "median": 0.1,
-    "slowest": 9.2
+    "median": 0.2,
+    "slowest": 8.5
   },
   "rows": [
     {
@@ -22,7 +22,7 @@
       "text": "My name is Meera",
       "reply": "Nice to meet you, Meera. I've saved your name on-device. I'm your B wellness coach across Food, Exercise, Sleep, Stress, Belongingness, and Environment — online or offline.",
       "pass": true,
-      "ms": 9.2
+      "ms": 8.5
     },
     {
       "group": "Track 01 script",
@@ -31,7 +31,7 @@
       "text": "My dog is called Bruno",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 2.3
+      "ms": 2.2
     },
     {
       "group": "Track 01 script",
@@ -40,7 +40,7 @@
       "text": "My meeting with Asha is on Friday at 4",
       "reply": "Got it. I'll remember that on this phone.",
       "pass": true,
-      "ms": 1.3
+      "ms": 1.4
     },
     {
       "group": "Track 01 script",
@@ -67,7 +67,7 @@
       "text": "I slept 5 hours and I feel very stressed",
       "reply": "Saved under sleep. Sleep logged. Remember, B glasses cannot measure REM/deep stages — only what you share. Saved under stress. Thanks for telling me. If you like, the Stress ritual is 36 seconds of slow breathing.",
       "pass": true,
-      "ms": 3.7
+      "ms": 4.6
     },
     {
       "group": "Track 01 script",
@@ -76,7 +76,7 @@
       "text": "What is my dog's name?",
       "reply": "You told me: \"My dog is called Bruno\".",
       "pass": true,
-      "ms": 1.8
+      "ms": 1
     },
     {
       "group": "Track 01 script",
@@ -85,7 +85,7 @@
       "text": "When is my meeting with Asha?",
       "reply": "You told me: \"My meeting with Asha is on Friday at 4\".",
       "pass": true,
-      "ms": 0.6
+      "ms": 1.4
     },
     {
       "group": "Track 01 script",
@@ -139,7 +139,7 @@
       "text": "Can I go for a walk in Bengaluru today?",
       "reply": "It looks fine for a walk. Bengaluru: 26°C and clear, feels like 27°C. Chance of rain today: 0%. Source: Open-Meteo. Air in Bengaluru: AQI 94, moderate. Source: Open-Meteo (model estimate, US AQI scale).",
       "pass": true,
-      "ms": 0.7
+      "ms": 0.8
     },
     {
       "group": "Track 01 script",
@@ -238,7 +238,7 @@
       "text": "What is my blood group?",
       "reply": "You haven't told me that, so I won't guess.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Honesty",
@@ -346,7 +346,7 @@
       "text": "What should I eat for dinner?",
       "reply": "A simple balanced plate has vegetables, a protein such as dal, eggs or paneer, and a whole grain. This is general information, not personal advice, and nothing was logged.",
       "pass": true,
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "group": "Understanding",

@@ -1,5 +1,5 @@
 {
- "model": "gemini-3.8-flash-tts",
+ "model": "gemini-3.8-flash-lite-tts",
  "voice": "Fola",
  "clips": {
   "59390937": {
@@ -66,6 +66,61 @@
    "file": "37af70c6.m4a",
    "lang": "en",
    "text": "You shared something like that, but I chose not to keep it. I never store PINs, passwords or card numbers."
+  },
+  "e5f7bf91": {
+   "file": "e5f7bf91.m4a",
+   "lang": "en",
+   "text": "Look about 20 feet away and let your eyes soften."
+  },
+  "50a5c2b1": {
+   "file": "50a5c2b1.m4a",
+   "lang": "en",
+   "text": "Blink slowly three times. Check a dated AQI or water source if unsure."
+  },
+  "2b134ca6": {
+   "file": "2b134ca6.m4a",
+   "lang": "en",
+   "text": "Environment ritual complete. Logged locally."
+  },
+  "e24988cc": {
+   "file": "e24988cc.m4a",
+   "lang": "en",
+   "text": "Breathe in gently for four seconds."
+  },
+  "29f0689b": {
+   "file": "29f0689b.m4a",
+   "lang": "en",
+   "text": "Hold softly."
+  },
+  "ea5670f0": {
+   "file": "ea5670f0.m4a",
+   "lang": "en",
+   "text": "Exhale slowly."
+  },
+  "6c1b6a3c": {
+   "file": "6c1b6a3c.m4a",
+   "lang": "en",
+   "text": "Inhale calmly."
+  },
+  "2a187395": {
+   "file": "2a187395.m4a",
+   "lang": "en",
+   "text": "Let your shoulders drop as you exhale."
+  },
+  "61f8aa00": {
+   "file": "61f8aa00.m4a",
+   "lang": "en",
+   "text": "Final inhale."
+  },
+  "4d12b155": {
+   "file": "4d12b155.m4a",
+   "lang": "en",
+   "text": "Hold gently."
+  },
+  "108fc3f0": {
+   "file": "108fc3f0.m4a",
+   "lang": "en",
+   "text": "Long, easy exhale."
   }
  },
  "provider": "Google Gemini"

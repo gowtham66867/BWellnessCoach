@@ -1,6 +1,6 @@
 // Shared by BWellnessCoach/public and BWellnessCoach-static-preview (byte-identical).
 // Relative URLs resolve against the service worker's own location in both setups.
-const CACHE_NAME = 'b-wellness-coach-v49';
+const CACHE_NAME = 'b-wellness-coach-v50';
 const ASSETS = [
   './',
   './index.html',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   // Network-first when online so reloads immediately pick up updated HTML/JS/CSS;
   // falls back cleanly to precached assets when offline.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' }) // skip the browser's copy so code never mixes versions
       .then((resp) => {
         if (resp && resp.ok && url.origin === self.location.origin) {
           const copy = resp.clone();

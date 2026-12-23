@@ -34,6 +34,7 @@ export async function collectVoiceLines() {
       if (/[A-Za-z\u0900-\u097f]/.test(s)) out.set(clipKey(s), out.get(clipKey(s)) || { text: s, lang });
     }
   };
+  for (const r of SIX_PILLAR_RITUALS) { r.phases.forEach((p) => add(p.cue, 'en')); add(`${r.name} ritual complete. Logged locally.`, 'en'); }
   for (const lang of ['en', 'hinglish', 'hi']) {
     for (const t of LOGS[lang]) add(await sayIt(t), lang);
     for (const k of ['remembered', 'notTold', 'secretKept', 'secretAsked', 'offline', 'needsConsent', 'noNews']) add(SAY[k][lang], lang);
@@ -45,7 +46,6 @@ export async function collectVoiceLines() {
       m.addEntry({ pillar: id, summary: 'x', provenance: PROVENANCE.USER_ENTERED });
       add(c.getBrief(lang).text, lang, true);
     }
-    if (lang === 'en') for (const r of SIX_PILLAR_RITUALS) { r.phases.forEach((p) => add(p.cue, 'en')); add(`${r.name} ritual complete. Logged locally.`, 'en'); }
     for (const t of ASKS[lang]) add(await sayIt(t), lang);
     for (const k of Object.keys(SAY)) add(SAY[k][lang], lang);
   }

@@ -22,6 +22,7 @@ fi
 if [ "$ONLY" = fola ]; then
   step "Record every line in the Fola voice (paste a Google AI Studio key when asked; it is not saved)"
   if npm run -s voice:fola -- 1; then npm run -s voice:fola || echo "Stopped early. Finished lines are kept."; fi
+  echo "If Google stopped at its daily limit, run again with the lite model: GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts bash scripts/ship.sh fola"
 fi
 
 if want test || want deploy; then
